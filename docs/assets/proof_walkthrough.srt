@@ -1,0 +1,51 @@
+1
+00:00:00,620 --> 00:00:05,730
+Live verification: Hyperledger Besu alternatives for banks (git commit)
+
+2
+00:00:06,707 --> 00:00:11,816
+SHA-256 manifest: 10/10 committed scripts and raw evidence files OK
+
+3
+00:00:12,794 --> 00:00:22,472
+Live RPC: Rayls Mainnet 72957 | 0-block gap | TokenOne Vault 11,565 B
+
+4
+00:00:22,522 --> 00:00:30,347
+Enygma Public testnet pilot 7295799 | relay 0x4dee8147 -> 14 logs
+
+5
+00:00:30,397 --> 00:00:35,906
+Zero plaintext Transfer logs: shielded from public, not from auditor
+
+6
+00:00:36,984 --> 00:00:45,543
+Plain Besu 26.11.3: Tessera -32601 | Competitor C reads 1M bUSD
+
+7
+00:00:45,593 --> 00:00:52,308
+Rayls Sovereign contracts: Apache-2.0 (ed886388) + 1.3s Mainnet
+
+8
+00:00:52,358 --> 00:00:57,842
+ZKsync Prividium Core (4f1347d8): 4 Permix-gated read RPCs
+
+9
+00:00:57,892 --> 00:01:03,377
+Canton 3.8.1 BFT: Competitor C sees 0/10 private IOUs (944.1 ms)
+
+10
+00:01:03,427 --> 00:01:07,682
+RESULT: 37/37 PASS (0 failed) across all 4 hands-on privacy tests
+
+11
+00:01:08,861 --> 00:01:15,799
+Live 1-bit tamper test: flipping 1 byte in Besu evidence (temp copy)
+
+12
+00:01:15,849 --> 00:01:22,786
+sha256sum FAILED + verify.py exit code 1 -> tamper caught live
+
+13
+00:01:22,836 --> 00:01:29,363
+Restored -> 10/10 SHA-256 OK & 37/37 PASS | CRYPTOBUNNY-dev
