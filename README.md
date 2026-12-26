@@ -1,14 +1,14 @@
 # What are the alternatives to Hyperledger Besu for banks? I tested Rayls, Prividium and Canton against plain Besu
 
-No single alternative fits every bank. You can keep Besu or EVM and add privacy (such as Rayls Private Networks), swap the EVM client or subnet (such as Nethermind or Avalanche Evergreen L1s), or leave EVM (such as Canton).
+No single alternative fits every bank. You can keep Besu or EVM and add privacy (such as Rayls Private Networks), move to another EVM client or Avalanche L1 (such as Nethermind or Avalanche Evergreen L1s), or leave EVM (such as Canton).
 
-![What are the alternatives to Hyperledger Besu for banks? Three institutional paths after Besu v25.6.0, 51 of 51 checks passed across 4 local runtime tests and 1 public network check](assets/cover.png)
+![What are the alternatives to Hyperledger Besu for banks? Three institutional paths after Besu v25.6.0, 51 of 51 checks on saved outputs across 4 local runtime tests and 1 public network check](assets/cover.png)
 
 *I wrote this for The Rail, the Rayls community program, where members earn points for their work.*
 
-This guide covers nine alternatives to Hyperledger Besu across three paths after [Hyperledger Besu v25.6.0](https://github.com/besu-eth/besu/releases/tag/25.6.0) removed Tessera privacy and onchain permissioning, and puts three of them (Rayls, ZKsync Prividium Core, and Canton) through hands-on tests against plain Besu 26.11.3.
+After [Hyperledger Besu v25.6.0](https://github.com/besu-eth/besu/releases/tag/25.6.0) removed Tessera privacy and onchain permissioning, I list nine alternatives in three paths. I tested three of them (Rayls, ZKsync Prividium Core, and Canton) against plain Besu 26.11.3.
 
-On December 26, 2026, I ran four local runtime tests and one public network check to check one thing: when Bank A settles $1,000,000 to Bank B, what can Competitor C read? Locally, I tested Hyperledger Besu 26.11.3 QBFT, a 3-bank Rayls Private Network stack (Bank A, Bank B, Competitor C, Besu Hub, and Auditor API), ZKsync Prividium Core Permix HTTP JSON-RPC gating (`65/65` Vitest plus local `HTTP 200`/`403` proxy calls), and a 3-bank Canton 3.8.1 BFT network.
+On December 26, 2026, I ran four local runtime tests and one public network check to answer one thing: when Bank A settles $1,000,000 to Bank B, what can Competitor C read? Locally, I tested Hyperledger Besu 26.11.3 QBFT, a 3-bank Rayls Private Network stack (Bank A, Bank B, Competitor C, Besu Hub, and Auditor API), ZKsync Prividium Core Permix HTTP JSON-RPC gating (`65/65` Vitest plus local `HTTP 200`/`403` proxy calls), and a 3-bank Canton 3.8.1 BFT network.
 
 On public networks, I queried live Rayls Mainnet (chain `72957`), the Enygma Public testnet pilot (chain `7295799`), and the Apache-2.0 Sovereign contracts repository. All 51 assertions and 13 SHA-256 hashes match the saved outputs offline in [CRYPTOBUNNY-dev/rayls-w8-besu-alternatives](https://github.com/CRYPTOBUNNY-dev/rayls-w8-besu-alternatives).
 
@@ -18,14 +18,14 @@ On public networks, I queried live Rayls Mainnet (chain `72957`), the Enygma Pub
 | :--- | :--- | :--- | :--- |
 | Keep Solidity/EVM, isolate competitor ledgers, and keep a built-in regulator/auditor view | Path 1: Layer privacy over Besu / EVM | **Rayls Private Networks** (or Kaleido Paladin v1.0.0) | Each bank runs a Sovereign chain plus the Hub (Enygma Public is separate, a testnet pilot) |
 | Keep EVM + Ethereum ZK validity proofs with role-gated RPC access | Path 1: Layer privacy over EVM | **ZKsync Prividium** (or Polygon CDK Besu) | Proxy operator sees plaintext before gating; commercial admin UI sits outside Apache-2.0 Core |
-| Swap the EVM client or subnet without changing Solidity tooling | Path 2: Swap EVM client or subnet | **Nethermind** or **Avalanche Evergreen L1s** (skip archived GoQuorum) | Neither adds native sub-transaction privacy by itself; pair with an external privacy layer |
+| Move to another EVM client or Avalanche L1 without changing Solidity tooling | Path 2: Move to another EVM client or Avalanche L1 | **Nethermind** or **Avalanche Evergreen L1s** (skip archived GoQuorum) | Neither adds native sub-transaction privacy by itself; pair with an external privacy layer |
 | Require cryptographic sub-transaction privacy on a shared ledger and can leave EVM | Path 3: Leave EVM | **Canton Network** (Daml), Hyperledger Fabric, or R3 Corda | Non-EVM smart contract stack (Daml, Go, or Java) |
 
 ## Key takeaways
 
 - Plain Hyperledger Besu 26.11.3 no longer provides transaction privacy: `eea_sendRawTransaction` and `priv_getPrivacyPrecompileAddress` both return JSON-RPC `-32601 Method not found`, and Competitor C decoded a 1,000,000 test bUSD transfer plus both bank balances in plaintext.
 - In my local 3-bank Rayls Private Network run (Bank A `12345`, Bank B `12346`, Competitor C `12347`, Hub `1337`), Bank A settled `1,000,000` test BUSD privately to Bank B (`5,000,000` supply conserved at mirror `0x4878638d...`). Competitor C saw `0` hits across `195` scanned transactions, the Hub carried `0` plaintext recipient or amount hits across `9` transactions, and the Auditor API indexed `4` participants and `2` cross-bank settlement records (shielded from the public, not from the auditor) ([Rayls Private Networks](https://docs.rayls.com/docs/rayls-private-networks?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny), [Rayls Auditing](https://docs.rayls.com/docs/auditing?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)).
-- As of December 26, 2026, live Rayls Mainnet ran at `1.3 s` average block time (block `17,232,372`). On the Enygma Public testnet pilot (chain `7295799`), a live shielded `relay` transaction emitted only `Nullifier`, `Commitment`, `EncryptedNote`, and `PriceUsed` events with zero plaintext ERC-20 `Transfer` logs. Enygma Public is a testnet pilot.
+- As of December 26, 2026, live Rayls Mainnet ran at `1.3 s` average block time (block `17,232,372`). On the Enygma Public testnet pilot (chain `7295799`), a live shielded `relay` transaction emitted only `Nullifier`, `Commitment`, `EncryptedNote`, and `PriceUsed` events with zero plaintext ERC-20 `Transfer` logs.
 - ZKsync Prividium Core (`4f1347d8`) passed `65/65` official `@repo/access-control` Vitest tests, and in my local HTTP JSON-RPC 2.0 proxy test wired directly to `userAccessControl`, an authorized zone bank passed `4/4` gated read RPCs (`HTTP 200`) while both an org-scoped competitor and an unauthorized Competitor C were blocked `4/4` (`HTTP 403`, JSON-RPC `-32001`). Its commercial admin UI and managed operations sit outside the Apache-2.0 Core repo.
 - Canton 3.8.1 delivered strict sub-transaction privacy in my 3-bank BFT run: Competitor C saw `0/10` private Bank A to Bank B USD IOUs (median commit `944.1 ms`) while still seeing `1/1` positive control contract, at the cost of leaving EVM for Daml.
 
@@ -75,27 +75,27 @@ I booted a local 3-bank Canton 3.8.1 BFT ledger (`BankA`, `BankB`, `CompetitorC`
 
 I deployed a local 3-bank Rayls Private Network (`rayls-sovereign-cli`, commit `c356f92`) with Bank A (`chainId 12345`), Bank B (`12346`), Competitor C (`12347`), the Private Network Hub (`1337`), and the Governance/Auditor API (`:9100`). Bank A deployed test `BUSD` (`0xaB7B4c595d3cE8C85e16DA86630f2fc223B05057`) and settled `1,000,000` test BUSD privately to Bank B (mirror `0x4878638dF091A638e0dF0E5D59E73F639f76499C`, conserving `4,000,000 + 1,000,000 = 5,000,000` supply).
 
-Scanning `195` transactions on Competitor C's node returned `0` hits for Bank B's address or amount, and scanning `9` Hub transactions returned `0` plaintext recipient or amount hits. Meanwhile, the authenticated Auditor API indexed all `4` participants and `2` cross-bank settlement records (returning `HTTP 401` without auth). A `25,000` test BUSD positive control settlement from Bank A to Competitor C conserved total 3-bank supply (`3,975,000 + 1,000,000 + 25,000 = 5,000,000`) while Competitor C remained blind (`0` hits) to Bank B's `1,000,000` test BUSD settlement.
+Scanning `195` transactions on Competitor C's node returned `0` hits for Bank B's address or amount, and scanning `9` Hub transactions returned `0` plaintext recipient or amount hits. Meanwhile, the authenticated Auditor API indexed all `4` participants and `2` cross-bank settlement records (returning `HTTP 401` without auth). A `25,000` test BUSD positive control settlement from Bank A to Competitor C conserved total 3-bank supply (`3,975,000 + 1,000,000 + 25,000 = 5,000,000`) while Competitor C remained blind (`0` hits) to Bank B's `1,000,000` test BUSD settlement. For real cash, each bank still needs its offchain settlement or RTGS rail.
 
-![Real terminal output of python3 verify.py passing 51 of 51 assertions across 4 local runtime tests and 1 public network check](assets/terminal-pass.png)
+![Real terminal output of python3 verify.py passing 51 of 51 checks on saved outputs](assets/terminal-pass.png)
 
 ![Real terminal proof digest and 13 of 13 SHA-256 verification](assets/terminal-proof-hashes.png)
 
 ## What does each of the 9 Besu alternatives do?
 
-The right choice depends on whether the institution wants to keep Solidity and existing Besu ops, swap the EVM client or subnet, or leave EVM altogether.
+The right choice depends on whether the institution wants to keep Solidity and existing Besu ops, move to another EVM client or Avalanche L1, or leave EVM altogether.
 
 ![9 Alternatives to Hyperledger Besu for Banks grouped by three institutional paths](assets/alternatives_comparison.png)
 
 ### Path 1: Keep Besu or EVM and layer institutional privacy
 
 - **Rayls Private Networks:** Each bank runs a Sovereign EVM chain linked by a Besu-based [Private Network Hub](https://docs.rayls.com/docs/private-network-hub?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny), using [Enygma](https://docs.rayls.com/docs/how-enygma-works?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny) account-based Pedersen commitments, zero-knowledge proofs, ML-KEM post-quantum shared secrets, and nullifiers on the Hub for confidential cross-bank settlement (while each bank's Sovereign chain keeps ordinary ERC-20 balances) with a built-in auditor view (shielded from the public, not from the auditor). Enygma Public is a separate testnet pilot.
-  - As of December 11, 2025, [Núclea](https://www.rayls.com/case-studies/nuclea?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny) runs close to R$1B in tokenized receivables on a Rayls Private Network ([December 11, 2025 Núclea AMA recap](https://www.rayls.com/blog/nuclea-rayls-ama-recap?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)), and institutions can also connect a Rayls Sovereign ledger to the [Rayls Public Chain](https://docs.rayls.com/docs/public-chain-reference?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny).
+  - [Núclea](https://www.rayls.com/case-studies/nuclea?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny) had close to R$1B in tokenized receivables on a Rayls Private Network ([Núclea AMA recap, December 11, 2025](https://www.rayls.com/blog/nuclea-rayls-ama-recap?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)).
 - **ZKsync Prividium:** Runs a private ZKsync validium anchored to Ethereum with role-gated RPC reads via [matter-labs/prividium-core](https://github.com/matter-labs/prividium-core) and commercial bank tooling from Matter Labs ([ZKsync Prividium institutional stack](https://prividium.com/newsroom/prividium-one-stack-institutional-finance)). Strong fit for a single bank or consortium anchored directly to Ethereum L1.
 - **Kaleido + LFDT Paladin:** [Kaleido Paladin](https://www.kaleido.io/paladin) (Apache-2.0 [LFDT-Paladin/paladin](https://github.com/LFDT-Paladin/paladin/releases), v1.0.0 released June 25, 2026) adds programmable privacy domains (Zeto ZK, Noto, Pente) directly over Besu nodes. Best fit for teams already running Kaleido managed Besu clusters.
 - **Polygon CDK Besu:** [Polygon CDK Besu](https://polygon.technology/blog/introducing-cdk-besu) pairs a permissioned Besu execution client with ZK validity proofs and Agglayer interoperability for institutions targeting Polygon's cross-chain liquidity.
 
-### Path 2: Swap the EVM client or subnet (skip archived GoQuorum)
+### Path 2: Move to another EVM client or Avalanche L1 (skip archived GoQuorum)
 
 - **Nethermind:** High-performance .NET Ethereum client used in [two Ethereum compliance PoCs with UBS](https://www.nethermind.io/blog/compliance-on-ethereum-ubs). Good if the goal is replacing the Besu JVM runtime, though banks still need a separate privacy layer.
 - **Avalanche Evergreen L1s:** [Avalanche Evergreen L1s](https://evergreen.avax.network/) ([Avalanche L1s documentation](https://build.avax.network/docs/avalanche-l1s)) provide permissioned validator sets and gas/transaction allowlists, though ledger state remains visible to subnet participants.
@@ -125,26 +125,13 @@ All 51 assertions and all 13 SHA-256 hashes match the saved outputs in the repos
 - [Hyperledger Besu v25.6.0 Release (June 4, 2025)](https://github.com/besu-eth/besu/releases/tag/25.6.0)
 - [Sunsetting Tessera and Simplifying Hyperledger Besu - LF Decentralized Trust (Sep 24, 2024)](https://www.lfdecentralizedtrust.org/blog/sunsetting-tessera-and-simplifying-hyperledger-besu)
 - [Rayls Private Networks Documentation](https://docs.rayls.com/docs/rayls-private-networks?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
-- [Rayls Private Network Hub](https://docs.rayls.com/docs/private-network-hub?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
 - [How Enygma Works](https://docs.rayls.com/docs/how-enygma-works?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
 - [Rayls Auditing Documentation](https://docs.rayls.com/docs/auditing?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
 - [Enygma Public (Testnet Pilot) Documentation](https://docs.rayls.com/docs/enygma-public?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
-- [Rayls Public Chain Reference](https://docs.rayls.com/docs/public-chain-reference?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
-- [Núclea Case Study](https://www.rayls.com/case-studies/nuclea?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
-- [Núclea + Rayls AMA Recap (Dec 11, 2025)](https://www.rayls.com/blog/nuclea-rayls-ama-recap?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
-- [Rayls Sovereign Contracts (GitHub, Apache-2.0)](https://github.com/raylsnetwork/rayls-sovereign-contracts)
-- [Rayls Mainnet Explorer](https://explorer.rayls.com/)
 - [Rayls Testnet Explorer - Enygma Public Pilot Tx 0x4dee8147...](https://testnet-explorer.rayls.com/tx/0x4dee8147e9e0a7d445b127dc9b2146448c8724c5d84859b76b0b3c8d39164087)
-- [Kaleido Paladin Overview](https://www.kaleido.io/paladin)
-- [LFDT Paladin GitHub Releases (v1.0.0 June 25, 2026)](https://github.com/LFDT-Paladin/paladin/releases)
-- [Polygon CDK Besu Announcement (Oct 19, 2026)](https://polygon.technology/blog/introducing-cdk-besu)
-- [ZKsync Prividium Unified Stack (Dec 8, 2026)](https://prividium.com/newsroom/prividium-one-stack-institutional-finance)
+- [Núclea + Rayls AMA Recap (Dec 11, 2025)](https://www.rayls.com/blog/nuclea-rayls-ama-recap?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
 - [Prividium Core GitHub Repository](https://github.com/matter-labs/prividium-core)
-- [Nethermind + UBS Ethereum Compliance PoC (Sep 21, 2026)](https://www.nethermind.io/blog/compliance-on-ethereum-ubs)
-- [Avalanche Evergreen L1s](https://evergreen.avax.network/)
-- [Avalanche L1s Docs](https://build.avax.network/docs/avalanche-l1s)
-- [GoQuorum Archived Repository (Consensys)](https://github.com/Consensys/quorum)
+- [LFDT Paladin GitHub Releases (v1.0.0 June 25, 2026)](https://github.com/LFDT-Paladin/paladin/releases)
 - [DTCC and Digital Asset on Canton Network (Dec 17, 2025)](https://www.canton.network/canton-network-press-releases/dtcc-and-digital-asset-partner-to-tokenize-dtc-custodied-us-treasury-securities-on-the-canton-network)
-- [Hyperledger Fabric Private Data Documentation](https://hyperledger-fabric.readthedocs.io/en/latest/private-data/private-data.html)
 - [R3 Corda Project Helvetia Phase III](https://www.r3.com/use-cases/project-helvetia-phase-iii-issuance-of-live-wholesale-cbdc-for-transaction-settlement)
 - [Saved Evidence Repository (verify.py + SHA-256)](https://github.com/CRYPTOBUNNY-dev/rayls-w8-besu-alternatives)
