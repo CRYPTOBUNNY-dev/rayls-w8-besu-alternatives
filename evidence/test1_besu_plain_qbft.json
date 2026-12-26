@@ -1,0 +1,65 @@
+{
+  "timestamp_utc": "2026-12-26T07:38:50.064Z",
+  "environment": "Local Hyperledger Besu 26.11.3 QBFT (1 validator, loopback 127.0.0.1:18545, chainId 13372026)",
+  "client_version": "besu/v26.11.3/linux-x86_64/openjdk-java-25",
+  "qbft_validators": [
+    "0x055401651bc7f1a37bcc739d7240aa2046260b3e"
+  ],
+  "removed_tessera_privacy_rpcs": {
+    "eea_sendRawTransaction": {
+      "code": -32601,
+      "message": "Method not found"
+    },
+    "priv_getPrivacyPrecompileAddress": {
+      "code": -32601,
+      "message": "Method not found"
+    }
+  },
+  "actors": {
+    "issuer": "0x0B3153048f4B2782C240Eb3226eB0fdf460E19f3",
+    "bankA": "0x2EfF656Dcc55a2CC189AaC02A232Ba7B190dC450",
+    "bankB": "0xeC191d93c703E8A3EBaBD3e20E2Bf6f4C1B1A3e6",
+    "competitorC": "0x8b013546b62115AAA710f2F4bf18b8Ef5a787FC3"
+  },
+  "contract": {
+    "name": "BankUSD",
+    "address": "0xE1a321319C6f37924d5F8f0598C3aCcef697B9ED",
+    "deploy_tx": "0x0865adf983ea5b141031dcb99ae26e6dff60c45211a3e30f8e096ed38f042d50",
+    "deploy_block": 2,
+    "deploy_ms": 4271
+  },
+  "settlement_bankA_to_bankB": {
+    "amount_bUSD": 1000000,
+    "tx_hash": "0x82a21a0afc0c6da80eb75a3904b0fef718bff5b1b3ead4cc8384343df23c0714",
+    "block_number": 10,
+    "status": 1,
+    "gas_used": "52350",
+    "settlement_ms": 4132
+  },
+  "competitorC_read_test": {
+    "can_read_transfer_event_plaintext": true,
+    "can_read_bankA_balance": 4000000,
+    "can_read_bankB_balance": 1000000,
+    "can_read_raw_calldata_prefix": "0xa9059cbb000000000000000000000000ec191d93c703e8a3ebabd3e20e2bf6f4c1b1a3e6",
+    "decoded_events_seen_by_competitorC": [
+      {
+        "blockNumber": 6,
+        "txHash": "0x5f8b62ac021b7b8f010b3d22c9829b2633a68360fed46ada16ddcd549ee6e1a9",
+        "event": "Transfer",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x2EfF656Dcc55a2CC189AaC02A232Ba7B190dC450",
+        "value_raw": "5000000000000",
+        "value_bUSD": 5000000
+      },
+      {
+        "blockNumber": 10,
+        "txHash": "0x82a21a0afc0c6da80eb75a3904b0fef718bff5b1b3ead4cc8384343df23c0714",
+        "event": "Transfer",
+        "from": "0x2EfF656Dcc55a2CC189AaC02A232Ba7B190dC450",
+        "to": "0xeC191d93c703E8A3EBaBD3e20E2Bf6f4C1B1A3e6",
+        "value_raw": "1000000000000",
+        "value_bUSD": 1000000
+      }
+    ]
+  }
+}
