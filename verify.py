@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""
+One-command verifier for:
+"What are the alternatives to Hyperledger Besu for banks?" (Dec 26, 2026)
+
+Verifies SHA-256 hashes of all committed raw evidence files and asserts every
+metric, RPC error, contract artifact, and privacy check cited in the Deep Answer.
+"""
+import hashlib
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+EV = os.path.join(ROOT, "evidence")
+SHA_FILE = os.path.join(ROOT, "SHA256SUMS.txt")
+
+GREEN = "\033[92m"
+RED = "\033[91m"
+CYAN = "\033[96m"
+YELLOW = "\033[93m"
+PURPLE = "\033[95m"
+DIM = "\033[2m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+passed = 0
+failed = 0
+
+def check(cond: bool, label: str, detail: str = ""):
+    global passed, failed
+    if cond:
+        passed += 1
+        extra = f" {DIM}({detail}){RESET}" if detail else ""
+        print(f"{GREEN}PASS{RESET}  {label}{extra}")
+    else:
+        failed += 1
+        extra = f" ({detail})" if detail else ""
+        print(f"{RED}FAIL{RESET}  {label}{extra}")
+
+def section(title: str):
+    print(f"\n{BOLD}{PURPLE}{title}{RESET}")
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+print(f"{BOLD}{YELLOW}Rayls Rail Deep Answer Verifier{RESET} {DIM}| Hyperledger Besu Alternatives for Banks (Dec 26, 2026){RESET}")
+print(f"{DIM}Read-only offline check over committed raw evidence + SHA-256 manifest{RESET}")
+
+# 0. SHA-256 Manifest
+section("[0/4] SHA-256 Evidence Manifest")
+with open(SHA_FILE) as f:
+    sha_lines = [l.strip() for l in f if l.strip()]
+check(len(sha_lines) >= 5, "manifest.count", f"{len(sha_lines)} hashed evidence files")
+for line in sha_lines:
+    expected, rel = line.split(None, 1)
+    rel = rel.strip()
+    fpath = os.path.join(ROOT, rel)
+    exists = os.path.isfile(fpath)
+    actual = sha256_file(fpath) if exists else "MISSING"
+    check(exists and actual == expected, f"sha256.{os.path.basename(rel)}", f"{actual[:12]}...")
+
+# Load JSONs
+with open(os.path.join(EV, "test1_besu_plain_qbft.json")) as f:
+    t1 = json.load(f)
+with open(os.path.join(EV, "test2_rayls_live_and_sovereign.json")) as f:
+    t2 = json.load(f)
+with open(os.path.join(EV, "test3_prividium_core_gate.json")) as f:
+    t3 = json.load(f)
+with open(os.path.join(EV, "test4_canton_subtx_privacy.json")) as f:
+    t4 = json.load(f)
+
+# 1. Plain Hyperledger Besu 26.11.3
+section("[1/4] Plain Hyperledger Besu 26.11.3 (Local QBFT)")
+check("v26.11.3" in t1["client_version"], "besu.client_version", t1["client_version"])
+check(len(t1["qbft_validators"]) == 1, "besu.qbft_validator_active", t1["qbft_validators"][0][:14] + "...")
+eea = t1["removed_tessera_privacy_rpcs"]["eea_sendRawTransaction"]
+priv = t1["removed_tessera_privacy_rpcs"]["priv_getPrivacyPrecompileAddress"]
+check(eea["code"] == -32601, "besu.eea_sendRawTransaction_removed", f"JSON-RPC {eea['code']} {eea['message']}")
+check(priv["code"] == -32601, "besu.priv_getPrivacyPrecompile_removed", f"JSON-RPC {priv['code']} {priv['message']}")
+check(t1["contract"]["name"] == "BankUSD" and t1["contract"]["deploy_block"] == 2,
+      "besu.BankUSD_deployed", f"{t1['contract']['address'][:14]}... block {t1['contract']['deploy_block']}")
+st = t1["settlement_bankA_to_bankB"]
+check(st["amount_bUSD"] == 1000000 and st["status"] == 1 and st["block_number"] == 10,
+      "besu.bankA_to_bankB_settled", f"1,000,000 bUSD block {st['block_number']} gas {st['gas_used']}")
+cr = t1["competitorC_read_test"]
+check(cr["can_read_transfer_event_plaintext"] is True, "besu.competitorC_reads_plaintext_event", "Transfer decoded in full")
+check(cr["can_read_bankA_balance"] == 4000000 and cr["can_read_bankB_balance"] == 1000000,
+      "besu.competitorC_reads_balances", "BankA=4,000,000 bUSD, BankB=1,000,000 bUSD")
+check(cr["can_read_raw_calldata_prefix"].startswith("0xa9059cbb"),
+      "besu.competitorC_reads_raw_calldata", cr["can_read_raw_calldata_prefix"][:22] + "...")
+
+# 2. Rayls Live Mainnet + Enygma Public Testnet Pilot + Sovereign Contracts
+section("[2/4] Rayls Mainnet (72957) + Enygma Public Testnet Pilot (7295799) + Sovereign")
+mn = t2["mainnet"]
+check(mn["chain_id"] == 72957 and mn["latest_block"] == 17232372,
+      "rayls.mainnet_live", f"chain {mn['chain_id']} block {mn['latest_block']:,} client {mn['client_version'].split()[0]}")
+check(mn["avg_block_time_20_blocks_sec"] == 1.3,
+      "rayls.mainnet_cadence", f"{mn['avg_block_time_20_blocks_sec']} s avg over 20 blocks")
+check(mn["tokenone_vault_has_bytecode"] and mn["tokenone_vault_bytecode_bytes"] == 11565,
+      "rayls.tokenone_vault_bytecode", f"{mn['tokenone_vault_bytecode_bytes']:,} bytes at {mn['tokenone_vault_address'][:12]}...")
+ep = t2["testnet_enygma_pilot"]
+check(ep["chain_id"] == 7295799 and ep["enygma_relay_has_bytecode"] and ep["enygma_relay_bytecode_bytes"] == 7926,
+      "rayls.enygma_public_testnet_pilot", f"chain {ep['chain_id']} relay {ep['enygma_relay_bytecode_bytes']:,} bytes (testnet pilot)")
+relay_tx = [tx for tx in ep["sample_shielded_txs"] if tx["method"] == "relay"][0]
+ev_names = " ".join(relay_tx["event_names"])
+check(relay_tx["block"] == 30237439 and relay_tx["log_count"] == 14,
+      "rayls.enygma_shielded_relay_tx", f"{relay_tx['hash'][:14]}... block {relay_tx['block']:,} ({relay_tx['log_count']} logs)")
+check("Nullifier" in ev_names and "Commitment" in ev_names and "EncryptedNote" in ev_names and "Transfer(" not in ev_names,
+      "rayls.enygma_emits_ciphertext_only", "Nullifier + Commitment + EncryptedNote, 0 plaintext Transfer")
+sv = t2["sovereign_contracts_repo"]
+check(sv["head_commit"].startswith("ed886388") and sv["license"] == "Apache-2.0",
+      "rayls.sovereign_contracts_apache2", f"commit {sv['head_commit'][:8]} ({sv['license']})")
+files_joined = " ".join(sv["key_privacy_and_governance_files"])
+check("ParticipantStorageV1.sol" in files_joined and "EnygmaManagerV1.sol" in files_joined and "RaylsAccessManagerV1.sol" in files_joined,
+      "rayls.sovereign_governance_modules", "ParticipantStorageV1 + EnygmaManagerV1 + RaylsAccessManagerV1")
+
+# 3. ZKsync Prividium Core
+section("[3/4] ZKsync Prividium Core (matter-labs/prividium-core)")
+check(t3["head_commit"].startswith("4f1347d8"), "prividium.repo_commit", f"commit {t3['head_commit'][:8]}")
+check("Apache-2.0" in t3["license"] and "not the full commercial offering" in t3["readme_boundary_excerpt"],
+      "prividium.license_boundary", "Apache-2.0 proxy/API; commercial admin/user UI & ops excluded")
+gated = [g["method"] for g in t3["gated_read_rpc_permissions"]]
+expected_gated = [
+    "eth_getBlockByNumber",
+    "eth_getLogs",
+    "eth_getTransactionByHash",
+    "eth_getTransactionReceipt",
+]
+check(gated == expected_gated, "prividium.four_gated_read_rpcs", ", ".join(gated))
+
+# 4. Canton 3.8.1 Local 3-Bank BFT
+section("[4/4] Canton 3.8.1 (Local 3-Bank BFT Sub-Transaction Privacy)")
+check(t4["contracts_created"] == 10 and len(t4["contract_ids"]) == 10,
+      "canton.bilateral_ious_created", "10/10 BankA->BankB USD IOUs settled")
+check(t4["bankA_party_acs_iou_count"] == 10 and t4["bankB_party_acs_iou_count"] == 10,
+      "canton.counterparties_see_all", "BankA=10/10, BankB=10/10")
+check(t4["competitorC_party_acs_count"] == 0 and t4["competitorC_node_operator_acs_all_count"] == 0,
+      "canton.competitorC_sees_zero_private", "party ACS=0, node operator ACS=0")
+check(t4["competitorC_sees_any_created_contract_id"] is False,
+      "canton.competitorC_no_contract_id_leak", "0/10 created IDs visible")
+check(t4["competitorC_sees_control_contract"] is True and t4["competitorC_still_sees_none_of_private"] is True,
+      "canton.positive_control_verified", "CompetitorC sees 1/1 own control IOU, still 0/10 private")
+lat = t4["latency_submit_to_commit"]
+vis = t4["latency_submit_to_visible_at_bankB"]
+check(lat["median_ms"] == 944.1 and vis["median_ms"] == 959.3,
+      "canton.bft_settlement_latency", f"commit median {lat['median_ms']} ms, BankB visible {vis['median_ms']} ms")
+
+total = passed + failed
+print(f"\n{BOLD}{YELLOW}RESULT: {passed}/{total} PASS{RESET} {DIM}({failed} failed){RESET}")
+sys.exit(0 if failed == 0 else 1)
