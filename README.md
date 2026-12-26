@@ -1,5 +1,7 @@
 # What are the alternatives to Hyperledger Besu for banks? I tested Rayls, Prividium and Canton against plain Besu
 
+**Read the published Deep Answer on Substack:** [What are the alternatives to Hyperledger Besu for banks? I tested Rayls, Prividium and Canton against plain Besu](https://cryptobunny2.substack.com/p/rayls-w8-besu-alternatives)
+
 No single alternative fits every bank. You can keep Besu or EVM and add privacy (such as Rayls Private Networks), move to another EVM client (such as Nethermind) or an Avalanche L1 (such as Evergreen), or leave EVM (such as Canton).
 
 ![What are the alternatives to Hyperledger Besu for banks? Three institutional paths after Besu v25.6.0, 51 of 51 checks on saved outputs across 4 local runtime tests and 1 public network check](assets/cover.png)
