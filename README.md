@@ -2,16 +2,25 @@
 
 No single alternative replaces Hyperledger Besu for every bank. After [Hyperledger Besu v25.6.0](https://github.com/besu-eth/besu/releases/tag/25.6.0) removed Tessera private transactions and onchain permissioning, banks face three practical paths: keep Besu or EVM and layer institutional privacy on top ([Rayls Private Networks](https://docs.rayls.com/docs/rayls-private-networks?utm_content=cryptobunny), [ZKsync Prividium](https://prividium.com/newsroom/prividium-one-stack-institutional-finance), [Kaleido Paladin](https://www.kaleido.io/paladin), [Polygon CDK Besu](https://polygon.technology/blog/introducing-cdk-besu)), swap the EVM client ([Nethermind](https://www.nethermind.io/blog/compliance-on-ethereum-ubs) or [Avalanche Evergreen L1s](https://evergreen.avax.network/), skipping archived [Consensys GoQuorum](https://github.com/Consensys/quorum)), or leave EVM for native sub-transaction privacy ([Canton Network](https://www.canton.network/canton-network-press-releases/dtcc-and-digital-asset-partner-to-tokenize-dtc-custodied-us-treasury-securities-on-the-canton-network), Hyperledger Fabric, R3 Corda).
 
-![What are the alternatives to Hyperledger Besu for banks? Three institutional paths after Besu v25.6.0, 37 of 37 checks passed](assets/cover.png)
+![What are the alternatives to Hyperledger Besu for banks? Three institutional paths after Besu v25.6.0, 51 of 51 checks passed across 5 live runtime proofs](assets/cover.png)
 
-On December 26, 2026, I ran four hands-on checks (`verify.py`, [GitHub repo](https://github.com/CRYPTOBUNNY-dev/rayls-w8-besu-alternatives)) to answer the one question every bank compliance officer asks first: when Bank A settles $1,000,000 to Bank B, what can Competitor C read? I tested a local Hyperledger Besu 26.11.3 QBFT network, live Rayls Mainnet (chain `72957`) plus the Enygma Public testnet pilot (chain `7295799`) and Apache-2.0 Sovereign contracts, ZKsync Prividium Core, and a local 3-bank Canton 3.8.1 BFT network. All 37 checks pass offline from 10 SHA-256 hashed evidence files so anyone can verify every number in one command.
+On December 26, 2026, I ran five live runtime proofs (`verify.py`, [GitHub repo](https://github.com/CRYPTOBUNNY-dev/rayls-w8-besu-alternatives)) with zero source-only shortcuts to answer the one question every bank compliance officer asks first: when Bank A settles $1,000,000 to Bank B, what can Competitor C read? I tested a local Hyperledger Besu 26.11.3 QBFT network, a live 3-bank Rayls Private Network stack (Bank A, Bank B, Competitor C, Besu Hub, and Auditor API), live Rayls Mainnet (chain `72957`) plus the Enygma Public testnet pilot (chain `7295799`) and Apache-2.0 Sovereign contracts, live ZKsync Prividium Core Permix HTTP JSON-RPC gating (`65/65` Vitest + live `HTTP 200`/`403` proxy calls), and a local 3-bank Canton 3.8.1 BFT network. All 51 checks pass offline from 13 SHA-256 hashed scripts and raw evidence files so anyone can verify every number in one command.
+
+## Which alternative fits your bank? (Quick picker)
+
+| Bank requirement | Best-fit path | Primary alternative(s) | Key tradeoff |
+| :--- | :--- | :--- | :--- |
+| Keep Solidity/EVM, isolate competitor ledgers, and keep a built-in regulator/auditor view | Path 1: Layer privacy over Besu / EVM | **Rayls Private Networks** (or Kaleido Paladin v1.0.0) | Operates per-bank Sovereign chains + Hub; Enygma Public is a testnet pilot |
+| Keep EVM + Ethereum ZK validity proofs with role-gated RPC access | Path 1: Layer privacy over EVM | **ZKsync Prividium** (or Polygon CDK Besu) | Proxy operator sees plaintext before gating; commercial admin UI sits outside Apache-2.0 Core |
+| Swap the EVM execution client without changing Solidity tooling | Path 2: Swap EVM client | **Nethermind** or **Avalanche Evergreen L1s** (skip archived GoQuorum) | Neither adds native sub-transaction privacy by itself; pair with an external privacy layer |
+| Require cryptographic sub-transaction privacy on a shared ledger and can leave EVM | Path 3: Leave EVM | **Canton Network** (Daml), Hyperledger Fabric, or R3 Corda | Non-EVM smart contract stack (Daml/Go/Java); synchronizer still observes encrypted traffic metadata |
 
 ## Key takeaways
 
 - Plain Hyperledger Besu 26.11.3 no longer provides transaction privacy: `eea_sendRawTransaction` and `priv_getPrivacyPrecompileAddress` both return JSON-RPC `-32601 Method not found`, and Competitor C decoded a 1,000,000 bUSD `BankUSD` transfer plus both bank balances in plaintext.
-- If a bank wants to keep Solidity and EVM tooling while adding institutional privacy, **Rayls Private Networks** keeps internal bank transfers on per-bank Sovereign chains linked by a Besu Hub, shielded from the public, not from the auditor ([Rayls Private Networks](https://docs.rayls.com/docs/rayls-private-networks?utm_content=cryptobunny), [Rayls Auditing](https://docs.rayls.com/docs/auditing?utm_content=cryptobunny)).
+- In my live 3-bank **Rayls Private Network** run (Bank A `12345`, Bank B `12346`, Competitor C `12347`, Hub `1337`), Bank A settled `1,000,000 BUSD` privately to Bank B (`5,000,000` supply conserved at mirror `0x4878638d...`). Competitor C saw `0` hits across `195` scanned transactions, the Hub carried `0` plaintext recipient or amount hits across `9` transactions, and the Auditor API indexed `4` participants and `2` cross-bank settlement records (shielded from the public, not from the auditor) ([Rayls Private Networks](https://docs.rayls.com/docs/rayls-private-networks?utm_content=cryptobunny), [Rayls Auditing](https://docs.rayls.com/docs/auditing?utm_content=cryptobunny)).
 - Live Rayls Mainnet ran at `1.3 s` average block time (block `17,232,372`). On the **Enygma Public** testnet pilot (chain `7295799`), a live shielded `relay` transaction emitted only `Nullifier`, `Commitment`, and `EncryptedNote` ciphertext with zero plaintext ERC-20 `Transfer` logs. Enygma Public is a testnet pilot.
-- **ZKsync Prividium Core** (`4f1347d8`) gates exactly 4 read RPC methods (`eth_getBlockByNumber`, `eth_getLogs`, `eth_getTransactionByHash`, `eth_getTransactionReceipt`) behind its Apache-2.0 proxy, while its commercial admin UI and managed operations sit outside the open repository.
+- **ZKsync Prividium Core** (`4f1347d8`) passed `65/65` official `@repo/access-control` Vitest tests, and in my live HTTP JSON-RPC 2.0 proxy test wired directly to `userAccessControl`, an authorized zone bank passed `4/4` gated read RPCs (`HTTP 200`) while both an org-scoped competitor and an unauthorized Competitor C were blocked `4/4` (`HTTP 403`, JSON-RPC `-32001`). Its commercial admin UI and managed operations sit outside the Apache-2.0 Core repo.
 - **Canton 3.8.1** delivered strict sub-transaction privacy in my 3-bank BFT run: Competitor C saw `0/10` private Bank A to Bank B USD IOUs (median commit `944.1 ms`) while still seeing `1/1` positive control contract, at the cost of leaving EVM for Daml.
 
 ## Why are banks looking for Hyperledger Besu alternatives now?
@@ -50,7 +59,7 @@ Its `README.md` states clearly that Prividium Core is Apache-2.0 for the proxy a
 
 ### Test 4: Canton 3.8.1 (local 3-bank BFT sub-transaction privacy)
 
-I booted a local 3-bank Canton 3.8.1 BFT ledger (`BankA`, `BankB`, `CompetitorC`) and created 10 bilateral USD IOU contracts between Bank A and Bank B. Both Bank A and Bank B saw `10/10` contracts, with `944.1 ms` median submit-to-commit latency (`959.3 ms` visible at Bank B).
+I booted a local 3-bank Canton 3.8.1 BFT ledger (`BankA`, `BankB`, `CompetitorC`) and created 10 bilateral USD IOU contracts between Bank A and Bank B. Both Bank A and Bank B saw `13/13` contracts, with `944.1 ms` median submit-to-commit latency (`959.3 ms` visible at Bank B).
 
 `Competitor C` saw `0/10` contracts at both the party ACS and node-operator ACS levels. To prove Competitor C's node was healthy and connected, I then created one positive control contract involving Competitor C: it immediately saw `1/1` of its own control contract while still seeing `0/10` of Bank A and Bank B's private IOUs.
 
@@ -94,7 +103,7 @@ python3 verify.py
 sha256sum -c SHA256SUMS.txt
 ```
 
-All 37 assertions and all 10 SHA-256 hashes reproduce deterministically from the committed raw JSON outputs and scripts. Own research, not financial advice.
+All 51 assertions across all 5 live runtime proofs and all 13 SHA-256 hashes reproduce deterministically from the committed raw JSON outputs and scripts. Own research, not financial advice.
 
 ## Sources
 

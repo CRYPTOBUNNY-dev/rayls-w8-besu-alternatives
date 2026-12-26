@@ -3,8 +3,9 @@
 One-command verifier for:
 "What are the alternatives to Hyperledger Besu for banks?" (Dec 26, 2026)
 
-Verifies SHA-256 hashes of all committed raw evidence files and asserts every
-metric, RPC error, contract artifact, and privacy check cited in the Deep Answer.
+Verifies SHA-256 hashes of all 13 committed scripts and raw evidence files,
+and asserts every metric, RPC error, live runtime execution, and privacy check
+across all 5 hands-on live runtime proofs cited in the Deep Answer.
 """
 import hashlib
 import json
@@ -49,13 +50,13 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 print(f"{BOLD}{YELLOW}Rayls Rail Deep Answer Verifier{RESET} {DIM}| Hyperledger Besu Alternatives for Banks (Dec 26, 2026){RESET}")
-print(f"{DIM}Read-only offline check over committed raw evidence + SHA-256 manifest{RESET}")
+print(f"{DIM}Read-only offline check over 5 live runtime proofs + 13-file SHA-256 manifest{RESET}")
 
 # 0. SHA-256 Manifest
-section("[0/4] SHA-256 Evidence Manifest")
+section("[0/5] SHA-256 Evidence Manifest")
 with open(SHA_FILE) as f:
     sha_lines = [l.strip() for l in f if l.strip()]
-check(len(sha_lines) >= 5, "manifest.count", f"{len(sha_lines)} hashed evidence files")
+check(len(sha_lines) == 13, "manifest.count", f"{len(sha_lines)} hashed scripts & evidence files")
 for line in sha_lines:
     expected, rel = line.split(None, 1)
     rel = rel.strip()
@@ -73,9 +74,11 @@ with open(os.path.join(EV, "test3_prividium_core_gate.json")) as f:
     t3 = json.load(f)
 with open(os.path.join(EV, "test4_canton_subtx_privacy.json")) as f:
     t4 = json.load(f)
+with open(os.path.join(EV, "test5_rayls_private_network.json")) as f:
+    t5 = json.load(f)
 
 # 1. Plain Hyperledger Besu 26.11.3
-section("[1/4] Plain Hyperledger Besu 26.11.3 (Local QBFT)")
+section("[1/5] Plain Hyperledger Besu 26.11.3 (Local QBFT)")
 check("v26.11.3" in t1["client_version"], "besu.client_version", t1["client_version"])
 check(len(t1["qbft_validators"]) == 1, "besu.qbft_validator_active", t1["qbft_validators"][0][:14] + "...")
 eea = t1["removed_tessera_privacy_rpcs"]["eea_sendRawTransaction"]
@@ -95,7 +98,7 @@ check(cr["can_read_raw_calldata_prefix"].startswith("0xa9059cbb"),
       "besu.competitorC_reads_raw_calldata", cr["can_read_raw_calldata_prefix"][:22] + "...")
 
 # 2. Rayls Live Mainnet + Enygma Public Testnet Pilot + Sovereign Contracts
-section("[2/4] Rayls Mainnet (72957) + Enygma Public Testnet Pilot (7295799) + Sovereign")
+section("[2/5] Rayls Mainnet (72957) + Enygma Public Testnet Pilot (7295799) + Sovereign")
 mn = t2["mainnet"]
 check(mn["chain_id"] == 72957 and mn["latest_block"] == 17232372,
       "rayls.mainnet_live", f"chain {mn['chain_id']} block {mn['latest_block']:,} client {mn['client_version'].split()[0]}")
@@ -119,8 +122,8 @@ files_joined = " ".join(sv["key_privacy_and_governance_files"])
 check("ParticipantStorageV1.sol" in files_joined and "EnygmaManagerV1.sol" in files_joined and "RaylsAccessManagerV1.sol" in files_joined,
       "rayls.sovereign_governance_modules", "ParticipantStorageV1 + EnygmaManagerV1 + RaylsAccessManagerV1")
 
-# 3. ZKsync Prividium Core
-section("[3/4] ZKsync Prividium Core (matter-labs/prividium-core)")
+# 3. ZKsync Prividium Core (Live Runtime Execution)
+section("[3/5] ZKsync Prividium Core (Live Permix RPC Gate Execution)")
 check(t3["head_commit"].startswith("4f1347d8"), "prividium.repo_commit", f"commit {t3['head_commit'][:8]}")
 check("Apache-2.0" in t3["license"] and "not the full commercial offering" in t3["readme_boundary_excerpt"],
       "prividium.license_boundary", "Apache-2.0 proxy/API; commercial admin/user UI & ops excluded")
@@ -132,9 +135,22 @@ expected_gated = [
     "eth_getTransactionReceipt",
 ]
 check(gated == expected_gated, "prividium.four_gated_read_rpcs", ", ".join(gated))
+rt = t3["live_runtime_execution"]
+vt = rt["official_vitest_suite"]
+check(vt["tests_passed"] == 65 and vt["tests_failed"] == 0,
+      "prividium.vitest_suite_live", f"{vt['tests_passed']}/65 passed ({vt['test_files_passed']} files)")
+px = rt["live_http_jsonrpc_proxy_test"]
+check(px["authorized_bank_allowed_count"] == 4,
+      "prividium.authorized_zone_bank_allowed", "4/4 gated read RPCs returned HTTP 200")
+check(px["competitor_c_org_scoped_blocked_count"] == 4,
+      "prividium.org_scoped_competitor_blocked", "4/4 blocked HTTP 403 / JSON-RPC -32001")
+check(px["competitor_c_unauthorized_blocked_count"] == 4,
+      "prividium.unauthorized_competitor_blocked", "4/4 blocked HTTP 403 / JSON-RPC -32001")
+check(px["unlisted_method_negative_control"]["allowed"] is False and px["unlisted_method_negative_control"]["http_status"] == 403,
+      "prividium.unlisted_method_denied", "eth_chainId denied HTTP 403 (-32001)")
 
 # 4. Canton 3.8.1 Local 3-Bank BFT
-section("[4/4] Canton 3.8.1 (Local 3-Bank BFT Sub-Transaction Privacy)")
+section("[4/5] Canton 3.8.1 (Local 3-Bank BFT Sub-Transaction Privacy)")
 check(t4["contracts_created"] == 10 and len(t4["contract_ids"]) == 10,
       "canton.bilateral_ious_created", "10/10 BankA->BankB USD IOUs settled")
 check(t4["bankA_party_acs_iou_count"] == 10 and t4["bankB_party_acs_iou_count"] == 10,
@@ -149,6 +165,26 @@ lat = t4["latency_submit_to_commit"]
 vis = t4["latency_submit_to_visible_at_bankB"]
 check(lat["median_ms"] == 944.1 and vis["median_ms"] == 959.3,
       "canton.bft_settlement_latency", f"commit median {lat['median_ms']} ms, BankB visible {vis['median_ms']} ms")
+
+# 5. Live Rayls Private Network 3-Bank Besu-Replacement Proof
+section("[5/5] Rayls Private Network (Live 3-Bank Besu-Replacement Stack)")
+check(t5["chain_ids"] == {"A": 12345, "B": 12346, "C": 12347, "PNH": 1337},
+      "rayls_pn.three_bank_topology", "BankA=12345, BankB=12346, CompetitorC=12347, PNH=1337")
+s5 = t5["settlement_bankA_to_bankB"]
+check(s5["amount_BUSD"] == 1000000 and s5["status"] == 1 and s5["bankB_balance_after"] == 1000000 and s5["supply_conserved"] is True,
+      "rayls_pn.bankA_to_bankB_settled", f"1,000,000 BUSD mirrored at {s5['bankB_mirror_token'][:12]}..., supply conserved 5,000,000")
+c5 = t5["competitorC_spy_test"]
+check(c5["detected_anything"] is False and len(c5["raw_block_scan_hits"]) == 0,
+      "rayls_pn.competitorC_sees_zero", f"0 hits across {c5['txs_scanned']} txs on chain {c5['chain_id']}")
+pnh5 = t5["private_network_hub_window"]
+check(pnh5["plaintext_addr_hits"] == 0 and pnh5["plaintext_amount_word_hits"] == 0,
+      "rayls_pn.pnh_zero_plaintext", f"0 addr & 0 amount hits across {pnh5['tx_count']} hub txs")
+aud5 = t5["auditor_governance_api"]
+check(aud5["participants_count"] == 4 and aud5["transaction_records_total"] >= 2,
+      "rayls_pn.auditor_api_indexed", f"{aud5['participants_count']} participants, {aud5['transaction_records_total']} cross-bank txs indexed")
+pc5 = t5["positive_control_bankA_to_competitorC"]
+check(pc5["competitorC_balance_after"] == 25000 and pc5["competitorC_still_sees_zero_bankB"] is True and pc5["total_supply_conserved_across_A_B_C"] is True,
+      "rayls_pn.positive_control_and_conservation", "C received 25,000 BUSD, still 0 BankB data, A+B+C=5,000,000")
 
 total = passed + failed
 print(f"\n{BOLD}{YELLOW}RESULT: {passed}/{total} PASS{RESET} {DIM}({failed} failed){RESET}")

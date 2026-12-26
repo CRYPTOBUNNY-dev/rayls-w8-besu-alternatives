@@ -1,0 +1,136 @@
+{
+  "timestamp_utc": "2026-12-26T10:34:50Z",
+  "environment": "Official Rayls Private Network 3-bank stack (rayls init --full --members 3 --public-chain local --no-blockscout) in ephemeral 4-vCPU/16GB GitHub Codespace, local loopback",
+  "chain_ids": {
+    "A": 12345,
+    "B": 12346,
+    "C": 12347,
+    "PNH": 1337
+  },
+  "token": {
+    "symbol": "BUSD",
+    "address_on_bankA": "0xaB7B4c595d3cE8C85e16DA86630f2fc223B05057",
+    "resource_id": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563",
+    "initial_minted_supply": 5000000
+  },
+  "actors": {
+    "bankA_operator": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "bankB_recipient": "0x000000000000000000000000000000000000Ba0b",
+    "competitorC_recipient": "0x000000000000000000000000000000000000c00c"
+  },
+  "settlement_bankA_to_bankB": {
+    "amount_BUSD": 1000000,
+    "tx_hash_on_bankA": "0x01cf001442eff084ddeb0727345c0f46b86a3cff3267de0624c54f7d4c18773a",
+    "status": 1,
+    "block_on_bankA": 1338,
+    "gas_used": 290825,
+    "latency_bankA_receipt_s": 0.836,
+    "latency_end_to_end_bankB_s": null,
+    "bankA_free_balance_after": 4000000,
+    "bankA_total_supply_after": 4000000,
+    "bankB_mirror_token": "0x4878638dF091A638e0dF0E5D59E73F639f76499C",
+    "bankB_balance_after": 1000000,
+    "supply_conserved": true,
+    "bankB_mirror_total_supply": 1000000
+  },
+  "competitorC_spy_test": {
+    "chain_id": 12347,
+    "blocks_scanned": [
+      0,
+      1434
+    ],
+    "txs_scanned": 195,
+    "mirror_token_address": null,
+    "tx_lookups_found": {
+      "0x01cf001442eff084ddeb0727345c0f46b86a3cff3267de0624c54f7d4c18773a": false
+    },
+    "raw_block_scan_hits": [],
+    "balanceOf": {
+      "0x000000000000000000000000000000000000Ba0b": null
+    },
+    "lockedAmount": {
+      "0x000000000000000000000000000000000000Ba0b": null
+    },
+    "detected_anything": false
+  },
+  "bankB_counterparty_check": {
+    "chain_id": 12346,
+    "blocks_scanned": [
+      1356,
+      1438
+    ],
+    "txs_scanned": 2,
+    "mirror_token_address": "0x4878638dF091A638e0dF0E5D59E73F639f76499C",
+    "tx_lookups_found": {
+      "0x01cf001442eff084ddeb0727345c0f46b86a3cff3267de0624c54f7d4c18773a": false
+    },
+    "raw_block_scan_hits": [
+      {
+        "block": 1365,
+        "tx": "0xe380cfb1fa54eda6974f51ef5a545acc4bfbed65e9a032a1729cf3678f2d54b3",
+        "match": "addr:0x000000000000000000000000000000000000Ba0b"
+      },
+      {
+        "block": 1365,
+        "tx": "0xe380cfb1fa54eda6974f51ef5a545acc4bfbed65e9a032a1729cf3678f2d54b3",
+        "match": "amount:1000000"
+      },
+      {
+        "block": 1375,
+        "tx": "0x5c0c25156c2b5339cd7054d2d5fd286449513885d54f2ce7fcc3d3ae4b645a9b",
+        "match": "addr:0x000000000000000000000000000000000000Ba0b"
+      },
+      {
+        "block": 1375,
+        "tx": "0x5c0c25156c2b5339cd7054d2d5fd286449513885d54f2ce7fcc3d3ae4b645a9b",
+        "match": "amount:1000000"
+      }
+    ],
+    "balanceOf": {
+      "0x000000000000000000000000000000000000Ba0b": 1000000
+    },
+    "lockedAmount": {
+      "0x000000000000000000000000000000000000Ba0b": null
+    },
+    "detected_anything": true
+  },
+  "private_network_hub_window": {
+    "blocks": [
+      783,
+      828
+    ],
+    "tx_count": 9,
+    "plaintext_addr_hits": 0,
+    "plaintext_amount_word_hits": 0
+  },
+  "auditor_governance_api": {
+    "endpoint": "http://127.0.0.1:9100",
+    "participants_count": 4,
+    "auditor_participant_chain_id": 999,
+    "transaction_records_total": 2,
+    "auditor_sees_bankB_recipient": false,
+    "auditor_sees_1M_settlement": false,
+    "token_status_snapshot": {
+      "error": "HTTP Error 401: Unauthorized"
+    }
+  },
+  "positive_control_bankA_to_competitorC": {
+    "amount_BUSD": 25000,
+    "tx_hash_on_bankA": "0x78017ff92cd73cdca7034c62e75c9688ecfb8c77e2ef9930f14fc056696f1163",
+    "status": 1,
+    "competitorC_balance_after": 25000,
+    "competitorC_locked_after": 0,
+    "latency_end_to_end_C_s": null,
+    "competitorC_detected_own_inbound": true,
+    "competitorC_still_sees_zero_bankB": true,
+    "competitorC_mirror_token": "0x4878638dF091A638e0dF0E5D59E73F639f76499C",
+    "competitorC_balanceOf_bankB_recipient": 0,
+    "bankA_balance_after_control": 3975000,
+    "total_supply_conserved_across_A_B_C": true
+  },
+  "caveats": [
+    "Local single-host demo stack (rayls-sovereign-cli, images :latest) running in an ephemeral GitHub Codespace \u2014 not a multi-host production WAN deployment.",
+    "Governance/Auditor postgres password was aligned with the generated docker-compose.yaml (ALTER USER governance) before restarting governance containers; zero Rayls code was modified.",
+    "Latency measurements are local loopback inside one VM."
+  ]
+}

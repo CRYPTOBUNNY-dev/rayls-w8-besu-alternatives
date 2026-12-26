@@ -5,7 +5,7 @@
   "head_commit_date": "2026-11-12 11:57:34 +0000",
   "license": "Apache-2.0 (core proxy & permissions API only; trademark & commercial admin/user UI + managed ops excluded per README/NOTICE)",
   "notice_excerpt": "Prividium Core\nCopyright 2026 Matter Labs\n\nThis product includes software developed at Matter Labs.\n\nLicensed under the Apache License, Version 2.0. See LICENSE.md.\n\n--------------------------------------------------------------------------------\nThird-party attributions\n--------------------------------------------------------------------------------\n\nCode of Conduct\nCODE_OF_CONDUCT.md derives from the Apache Software Foundation Code of Conduct\n(",
-  "readme_boundary_excerpt": "# Prividium Core\n\nPrividium Core is the permissioned RPC proxy and permissions API behind a Prividium\u00ae network. It authenticates callers,\napplies role-based permissions to JSON-RPC and REST requests, and forwards what it allows to a ZKsync sequencer.\n\nPrividium Core is one component of the Prividium product. It is not the full commercial offering: the admin and user web\napplications, the deployment and operations tooling, and the managed service Matter Labs sells around it are not part of\nthis repository.\n\nPrividium is a registered trademark of Matter Labs. Use of the Prividium name for modified or redistributed versions\nrequires written approval from Matter Labs.\n\nThis workspace holds the API service and the packages it depends on:\n\n| Package                   | What it is                                              |\n| ------------------------- | ------------------------------------------------------- |\n| `apps/permissions-api`    | Fastify REST + JSON-RPC service (port 8000 by default)  |\n| `packages/prividium-sdk`  | Client SDK and `prividium` CLI                          |",
+  "readme_boundary_excerpt": "# Prividium Core\n\nPrividium Core is the permissioned RPC proxy and permissions API behind a Prividium® network. It authenticates callers,\napplies role-based permissions to JSON-RPC and REST requests, and forwards what it allows to a ZKsync sequencer.\n\nPrividium Core is one component of the Prividium product. It is not the full commercial offering: the admin and user web\napplications, the deployment and operations tooling, and the managed service Matter Labs sells around it are not part of\nthis repository.\n\nPrividium is a registered trademark of Matter Labs. Use of the Prividium name for modified or redistributed versions\nrequires written approval from Matter Labs.\n\nThis workspace holds the API service and the packages it depends on:\n\n| Package                   | What it is                                              |\n| ------------------------- | ------------------------------------------------------- |\n| `apps/permissions-api`    | Fastify REST + JSON-RPC service (port 8000 by default)  |\n| `packages/prividium-sdk`  | Client SDK and `prividium` CLI                          |",
   "gated_read_rpc_permissions": [
     {
       "method": "eth_getBlockByNumber",
@@ -25,5 +25,118 @@
     }
   ],
   "rpc_methods_handled_in_rpc_service": [],
-  "architectural_contrast_with_plain_besu": "Plain Besu 26.11.3 exposes eth_getLogs, eth_getTransactionByHash, eth_getTransactionReceipt, and eth_call to any node/RPC caller in plaintext. Prividium Core places an authenticated Fastify JSON-RPC proxy in front of the sequencer/chain and gates read methods via role-based permissions (Permix), blocking unauthorized organization callers from unrestricted eth_getLogs / receipt reads \u2014 while the underlying sequencer/operator still holds full ledger state."
+  "architectural_contrast_with_plain_besu": "Plain Besu 26.11.3 exposes eth_getLogs, eth_getTransactionByHash, eth_getTransactionReceipt, and eth_call to any node/RPC caller in plaintext. Prividium Core places an authenticated Fastify JSON-RPC proxy in front of the sequencer/chain and gates read methods via role-based permissions (Permix), blocking unauthorized organization callers from unrestricted eth_getLogs / receipt reads — while the underlying sequencer/operator still holds full ledger state.",
+  "live_runtime_execution": {
+    "executed_utc": "2026-12-26T10:14:50.409Z",
+    "node_version": "v24.24.0",
+    "official_vitest_suite": {
+      "command": "npx vitest run",
+      "test_files_passed": 2,
+      "tests_passed": 65,
+      "tests_failed": 0
+    },
+    "live_http_jsonrpc_proxy_test": {
+      "transport": "local HTTP JSON-RPC 2.0 server backed directly by @repo/access-control userAccessControl (permix)",
+      "authorized_bank_zone": [
+        {
+          "method": "eth_getBlockByNumber",
+          "http_status": 200,
+          "allowed": true,
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "method": "eth_getLogs",
+          "http_status": 200,
+          "allowed": true,
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "method": "eth_getTransactionByHash",
+          "http_status": 200,
+          "allowed": true,
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "method": "eth_getTransactionReceipt",
+          "http_status": 200,
+          "allowed": true,
+          "error_code": null,
+          "error_message": null
+        }
+      ],
+      "authorized_bank_allowed_count": 4,
+      "competitor_c_org_scoped": [
+        {
+          "method": "eth_getBlockByNumber",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getBlockByNumber"
+        },
+        {
+          "method": "eth_getLogs",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getLogs"
+        },
+        {
+          "method": "eth_getTransactionByHash",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getTransactionByHash"
+        },
+        {
+          "method": "eth_getTransactionReceipt",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getTransactionReceipt"
+        }
+      ],
+      "competitor_c_org_scoped_blocked_count": 4,
+      "competitor_c_unauthorized": [
+        {
+          "method": "eth_getBlockByNumber",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getBlockByNumber"
+        },
+        {
+          "method": "eth_getLogs",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getLogs"
+        },
+        {
+          "method": "eth_getTransactionByHash",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getTransactionByHash"
+        },
+        {
+          "method": "eth_getTransactionReceipt",
+          "http_status": 403,
+          "allowed": false,
+          "error_code": -32001,
+          "error_message": "Forbidden by Permix RPC gate: eth_getTransactionReceipt"
+        }
+      ],
+      "competitor_c_unauthorized_blocked_count": 4,
+      "unlisted_method_negative_control": {
+        "method": "eth_chainId",
+        "http_status": 403,
+        "allowed": false,
+        "error_code": -32001,
+        "error_message": "Forbidden by Permix RPC gate: eth_chainId"
+      }
+    }
+  }
 }
