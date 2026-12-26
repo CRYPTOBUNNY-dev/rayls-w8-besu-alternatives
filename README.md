@@ -37,6 +37,8 @@ Instead of comparing marketing brochures, I ran four reproducible checks on Dece
 
 ![Who Can Read What? 4 verified bank privacy and auditor tests across Besu, Rayls, Prividium Core, and Canton](assets/who_can_read_matrix.png)
 
+![Architecture flow comparing Bank A to Bank B settlement, Competitor C peer visibility, and Auditor or Operator boundaries across Plain Besu 26.11.3, Rayls Private Network plus Enygma Pilot, ZKsync Prividium Core, and Canton 3.8.1](assets/architecture_flow.png)
+
 ### Test 1: Plain Hyperledger Besu 26.11.3 (local QBFT)
 
 I spun up a local `besu/v26.11.3/linux-x86_64/openjdk-java-25` QBFT validator (chain `13372026`), probed the legacy privacy RPCs, deployed `BankUSD` at `0xE1a321319C6f37924d5F8f0598C3aCcef697B9ED` (block `2`), minted 5,000,000 bUSD to Bank A, and settled 1,000,000 bUSD from Bank A to Bank B in tx `0x82a21a0afc0c6da80eb75a3904b0fef718bff5b1b3ead4cc8384343df23c0714` (block `10`, `52,350` gas).
