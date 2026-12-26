@@ -1,12 +1,12 @@
 # What are the alternatives to Hyperledger Besu for banks? I tested Rayls, Prividium and Canton against plain Besu
 
-No single alternative fits every bank. You can keep Besu or EVM and add privacy (such as Rayls Private Networks), move to another EVM client or Avalanche L1 (such as Nethermind or Avalanche Evergreen L1s), or leave EVM (such as Canton).
+No single alternative fits every bank. You can keep Besu or EVM and add privacy (such as Rayls Private Networks), move to another EVM client (such as Nethermind) or an Avalanche L1 (such as Evergreen), or leave EVM (such as Canton).
 
 ![What are the alternatives to Hyperledger Besu for banks? Three institutional paths after Besu v25.6.0, 51 of 51 checks on saved outputs across 4 local runtime tests and 1 public network check](assets/cover.png)
 
 *I wrote this for The Rail, the Rayls community program, where members earn points for their work.*
 
-After [Hyperledger Besu v25.6.0](https://github.com/besu-eth/besu/releases/tag/25.6.0) removed Tessera privacy and onchain permissioning, I list nine alternatives in three paths. I tested three of them (Rayls, ZKsync Prividium Core, and Canton) against plain Besu 26.11.3.
+[Hyperledger Besu v25.6.0](https://github.com/besu-eth/besu/releases/tag/25.6.0) removed Tessera privacy and onchain permissioning. I list nine alternatives in three paths. I tested three of them (Rayls, ZKsync Prividium Core, and Canton) against plain Besu 26.11.3.
 
 On December 26, 2026, I ran four local runtime tests and one public network check to answer one thing: when Bank A settles $1,000,000 to Bank B, what can Competitor C read? Locally, I tested Hyperledger Besu 26.11.3 QBFT, a 3-bank Rayls Private Network stack (Bank A, Bank B, Competitor C, Besu Hub, and Auditor API), ZKsync Prividium Core Permix HTTP JSON-RPC gating (`65/65` Vitest plus local `HTTP 200`/`403` proxy calls), and a 3-bank Canton 3.8.1 BFT network.
 
@@ -18,7 +18,7 @@ On public networks, I queried live Rayls Mainnet (chain `72957`), the Enygma Pub
 | :--- | :--- | :--- | :--- |
 | Keep Solidity/EVM, isolate competitor ledgers, and keep a built-in regulator/auditor view | Path 1: Layer privacy over Besu / EVM | **Rayls Private Networks** (or Kaleido Paladin v1.0.0) | Each bank runs a Sovereign chain plus the Hub (Enygma Public is separate, a testnet pilot) |
 | Keep EVM + Ethereum ZK validity proofs with role-gated RPC access | Path 1: Layer privacy over EVM | **ZKsync Prividium** (or Polygon CDK Besu) | Proxy operator sees plaintext before gating; commercial admin UI sits outside Apache-2.0 Core |
-| Move to another EVM client or Avalanche L1 without changing Solidity tooling | Path 2: Move to another EVM client or Avalanche L1 | **Nethermind** or **Avalanche Evergreen L1s** (skip archived GoQuorum) | Neither adds native sub-transaction privacy by itself; pair with an external privacy layer |
+| Move to another EVM client or Avalanche L1 without changing Solidity tooling | Path 2: Swap client or L1 | **Nethermind** or **Avalanche Evergreen L1s** (skip archived GoQuorum) | Neither adds native sub-transaction privacy by itself; pair with an external privacy layer |
 | Require cryptographic sub-transaction privacy on a shared ledger and can leave EVM | Path 3: Leave EVM | **Canton Network** (Daml), Hyperledger Fabric, or R3 Corda | Non-EVM smart contract stack (Daml, Go, or Java) |
 
 ## Key takeaways
@@ -95,7 +95,7 @@ The right choice depends on whether the institution wants to keep Solidity and e
 - **Kaleido + LFDT Paladin:** [Kaleido Paladin](https://www.kaleido.io/paladin) (Apache-2.0 [LFDT-Paladin/paladin](https://github.com/LFDT-Paladin/paladin/releases), v1.0.0 released June 25, 2026) adds programmable privacy domains (Zeto ZK, Noto, Pente) directly over Besu nodes. Best fit for teams already running Kaleido managed Besu clusters.
 - **Polygon CDK Besu:** [Polygon CDK Besu](https://polygon.technology/blog/introducing-cdk-besu) pairs a permissioned Besu execution client with ZK validity proofs and Agglayer interoperability for institutions targeting Polygon's cross-chain liquidity.
 
-### Path 2: Move to another EVM client or Avalanche L1 (skip archived GoQuorum)
+### Path 2: Swap client or L1 (skip archived GoQuorum)
 
 - **Nethermind:** High-performance .NET Ethereum client used in [two Ethereum compliance PoCs with UBS](https://www.nethermind.io/blog/compliance-on-ethereum-ubs). Good if the goal is replacing the Besu JVM runtime, though banks still need a separate privacy layer.
 - **Avalanche Evergreen L1s:** [Avalanche Evergreen L1s](https://evergreen.avax.network/) ([Avalanche L1s documentation](https://build.avax.network/docs/avalanche-l1s)) provide permissioned validator sets and gas/transaction allowlists, though ledger state remains visible to subnet participants.
@@ -128,6 +128,8 @@ All 51 assertions and all 13 SHA-256 hashes match the saved outputs in the repos
 - [How Enygma Works](https://docs.rayls.com/docs/how-enygma-works?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
 - [Rayls Auditing Documentation](https://docs.rayls.com/docs/auditing?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
 - [Enygma Public (Testnet Pilot) Documentation](https://docs.rayls.com/docs/enygma-public?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
+- [Rayls Sovereign Contracts (GitHub, Apache-2.0)](https://github.com/raylsnetwork/rayls-sovereign-contracts)
+- [Rayls Mainnet Explorer](https://explorer.rayls.com/)
 - [Rayls Testnet Explorer - Enygma Public Pilot Tx 0x4dee8147...](https://testnet-explorer.rayls.com/tx/0x4dee8147e9e0a7d445b127dc9b2146448c8724c5d84859b76b0b3c8d39164087)
 - [Núclea + Rayls AMA Recap (Dec 11, 2025)](https://www.rayls.com/blog/nuclea-rayls-ama-recap?utm_source=substack&utm_medium=community&utm_campaign=the_rail&utm_content=cryptobunny)
 - [Prividium Core GitHub Repository](https://github.com/matter-labs/prividium-core)
