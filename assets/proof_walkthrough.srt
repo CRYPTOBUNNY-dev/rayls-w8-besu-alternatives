@@ -16,7 +16,7 @@ Enygma Public testnet pilot 7295799 | relay 0x4dee8147 -> 14 logs
 
 5
 00:00:32,525 --> 00:00:38,046
-Zero plaintext Transfer logs: shielded from public, not from auditor
+Payment hidden: only RLS gas fee Transfers are visible
 
 6
 00:00:39,124 --> 00:00:47,004

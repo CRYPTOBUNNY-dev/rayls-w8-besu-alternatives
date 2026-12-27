@@ -78,8 +78,20 @@ try:
         if tx.get("status") == "ok":
             tx_hash = tx["hash"]
             # fetch logs for this tx
-            logs_resp = http_json(f"{TESTNET_EXP}/transactions/{tx_hash}/logs")
-            logs = logs_resp.get("items", [])
+            # Follow pagination so every log of the receipt is stored.
+            # (The Dec 26 capture kept only logs[:6], which dropped the RLS fee
+            # Transfer logs at the end of the shielded relay receipt.)
+            logs = []
+            logs_url = f"{TESTNET_EXP}/transactions/{tx_hash}/logs"
+            while logs_url:
+                logs_resp = http_json(logs_url)
+                logs.extend(logs_resp.get("items", []))
+                nxt = logs_resp.get("next_page_params")
+                if nxt:
+                    from urllib.parse import urlencode
+                    logs_url = f"{TESTNET_EXP}/transactions/{tx_hash}/logs?" + urlencode(nxt)
+                else:
+                    logs_url = None
             relay_txs.append({
                 "hash": tx_hash,
                 "block": tx.get("block_number"),
@@ -88,7 +100,15 @@ try:
                 "from": (tx.get("from") or {}).get("hash"),
                 "to": (tx.get("to") or {}).get("hash"),
                 "log_count": len(logs),
-                "event_names": [((l.get("decoded") or {}).get("method_call") or "raw")[:80] for l in logs[:6]],
+                "event_names": [((l.get("decoded") or {}).get("method_call") or "raw")[:80] for l in logs],
+                "logs": [{
+                    "index": l.get("index"),
+                    "address": (l.get("address") or {}).get("hash"),
+                    "contract": (l.get("address") or {}).get("name"),
+                    "event": ((l.get("decoded") or {}).get("method_call") or "raw").split("(")[0],
+                    "signature": (l.get("decoded") or {}).get("method_call") or "raw",
+                    "params": {p.get("name"): p.get("value") for p in ((l.get("decoded") or {}).get("parameters") or [])},
+                } for l in logs],
             })
             if len(relay_txs) >= 2:
                 break

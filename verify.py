@@ -110,11 +110,51 @@ ep = t2["testnet_enygma_pilot"]
 check(ep["chain_id"] == 7295799 and ep["enygma_relay_has_bytecode"] and ep["enygma_relay_bytecode_bytes"] == 7926,
       "rayls.enygma_public_testnet_pilot", f"chain {ep['chain_id']} relay {ep['enygma_relay_bytecode_bytes']:,} bytes (testnet pilot)")
 relay_tx = [tx for tx in ep["sample_shielded_txs"] if tx["method"] == "relay"][0]
-ev_names = " ".join(relay_tx["event_names"])
-check(relay_tx["block"] == 30237439 and relay_tx["log_count"] == 14,
-      "rayls.enygma_shielded_relay_tx", f"{relay_tx['hash'][:14]}... block {relay_tx['block']:,} ({relay_tx['log_count']} logs)")
-check("Nullifier" in ev_names and "Commitment" in ev_names and "EncryptedNote" in ev_names and "Transfer(" not in ev_names,
-      "rayls.enygma_emits_ciphertext_only", "Nullifier + Commitment + EncryptedNote, 0 plaintext Transfer")
+logs = relay_tx.get("logs", [])
+events = [l["event"] for l in logs]
+check(relay_tx["block"] == 30237439 and relay_tx["log_count"] == 14 and len(logs) == 14,
+      "rayls.enygma_shielded_relay_tx", f"{relay_tx['hash'][:14]}... block {relay_tx['block']:,} ({relay_tx['log_count']} logs, all {len(logs)} stored)")
+
+# The payment is shielded: Nullifier, Commitment and EncryptedNote events are present,
+# and no log carries a plaintext payment sender, receiver or amount.
+# The only plaintext ERC-20 Transfer logs are the RLS gas fee payout:
+#   154.56 RLS shared vault -> relay, then the relay splits it into 20.16 (treasury) and 134.4 (relayer).
+SHARED_VAULT = "0x9c5ad5e5ea5b5910e7fd1e1cc7b70ce0e4bf06c2"
+RELAY = "0x57029f958917c80db8cce0ab02d380fe9778b6c3"
+RLS = "0x07e17e17e17e17e17e17e17e17e17e17e17e17ea"
+TREASURY = "0x71af09966cbed4434cca97c40fa38b8083548b95"
+RELAYER = (relay_tx.get("from") or "").lower()
+E18 = 10 ** 18
+
+def low(x):
+    return (x or "").lower()
+
+shielded = all(e in events for e in ("Nullifier", "Commitment", "EncryptedNote"))
+transfers = [l for l in logs if l["event"] == "Transfer"]
+fee_payout = [
+    (SHARED_VAULT, RELAY, 15456 * E18 // 100),
+    (RELAY, TREASURY, 2016 * E18 // 100),
+    (RELAY, RELAYER, 1344 * E18 // 10),
+]
+got = [(low(l["params"].get("from")), low(l["params"].get("to")), int(l["params"].get("value", -1))) for l in transfers]
+fee_token_ok = all(low(l["address"]) == RLS for l in transfers) and relay_tx.get("fee_token", {}).get("symbol") == "RLS"
+paid = [l for l in logs if l["event"] == "FeePaidOut"]
+settled = [l for l in logs if l["event"] == "FeeSettled"]
+fee_events_ok = (
+    len(paid) == 1 and len(settled) == 1
+    and low(paid[0]["params"].get("token")) == RLS and low(paid[0]["params"].get("to")) == RELAY
+    and int(paid[0]["params"].get("amount", -1)) == 15456 * E18 // 100
+    and low(settled[0]["params"].get("token")) == RLS
+    and int(settled[0]["params"].get("amount", -1)) == 15456 * E18 // 100
+    and int(settled[0]["params"].get("relayerPart", -1)) == 1344 * E18 // 10
+    and int(settled[0]["params"].get("treasuryPart", -1)) == 2016 * E18 // 100
+)
+# Every log is either a shielded-payment event, the price event, or part of the fee payout.
+known = {"PriceUsed", "Nullifier", "Commitment", "EncryptedNote", "FeePaidOut", "Transfer", "FeeSettled"}
+only_fee_transfers = len(transfers) == 3 and got == fee_payout and fee_token_ok and fee_events_ok and set(events) <= known
+check(shielded and only_fee_transfers,
+      "rayls.enygma_payment_shielded_fee_only",
+      "payment shielded; only Transfers are RLS gas fee")
 sv = t2["sovereign_contracts_repo"]
 check(sv["head_commit"].startswith("ed886388") and sv["license"] == "Apache-2.0",
       "rayls.sovereign_contracts_apache2", f"commit {sv['head_commit'][:8]} ({sv['license']})")

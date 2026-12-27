@@ -30,7 +30,7 @@ mn = t2["mainnet"]; ep = t2["testnet_enygma_pilot"]; sv = t2["sovereign_contract
 rtx = [tx for tx in ep["sample_shielded_txs"] if tx["method"] == "relay"][0]
 print(f"   Rayls Mainnet      {CYAN}chain {mn['chain_id']}{RESET}  block {mn['latest_block']:,}  cadence {GREEN}{mn['avg_block_time_20_blocks_sec']} s{RESET}  TokenOne vault {mn['tokenone_vault_bytecode_bytes']:,} B")
 print(f"   Enygma Pilot       {PURPLE}chain {ep['chain_id']} (testnet pilot){RESET}  tx {rtx['hash'][:18]}...  block {rtx['block']:,}  14 logs")
-print(f"   Shielded events    {GREEN}Nullifier + Commitment + EncryptedNote{RESET}  (0 plaintext ERC-20 Transfer)")
+print(f"   Shielded events    {GREEN}Nullifier + Commitment + EncryptedNote{RESET}  (payment hidden; 3 RLS gas fee Transfers)")
 print(f"   Sovereign repo     {CYAN}commit {sv['head_commit'][:8]}{RESET}  Apache-2.0  ParticipantStorageV1 + EnygmaManagerV1\n")
 
 print(f"{YELLOW}3. ZKsync Prividium Core (matter-labs/prividium-core){RESET}")

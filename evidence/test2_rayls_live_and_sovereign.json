@@ -57,8 +57,198 @@
           "Commitment(uint256 indexed vaultId, uint256 indexed commitment)",
           "Commitment(uint256 indexed vaultId, uint256 indexed commitment)",
           "EncryptedNote(uint256 indexed vaultId, uint256 indexed commitment, bytes ciphert",
-          "EncryptedNote(uint256 indexed vaultId, uint256 indexed commitment, bytes ciphert"
-        ]
+          "EncryptedNote(uint256 indexed vaultId, uint256 indexed commitment, bytes ciphert",
+          "Nullifier(uint256 indexed vaultId, uint256 indexed treeNumber, uint256 indexed n",
+          "Commitment(uint256 indexed vaultId, uint256 indexed commitment)",
+          "EncryptedNote(uint256 indexed vaultId, uint256 indexed commitment, bytes ciphert",
+          "FeePaidOut(uint256 indexed vaultId, address indexed token, address indexed to, u",
+          "Transfer(address indexed from, address indexed to, uint256 value)",
+          "Transfer(address indexed from, address indexed to, uint256 value)",
+          "Transfer(address indexed from, address indexed to, uint256 value)",
+          "FeeSettled(bytes32 indexed action, address indexed token, uint256 amount, uint25"
+        ],
+        "event_names_note": "All 14 logs. The Dec 26 capture stored only the first 6 logs (logs[:6]), which hid the fee logs at indexes 9 to 13. Corrected Dec 27, 2026 from the testnet explorer logs for this tx.",
+        "logs": [
+          {
+            "index": 0,
+            "address": "0x6769A5A6f405861f4493ec8dFfedd13ad1a56f3A",
+            "contract": "SignedRlsRate",
+            "event": "PriceUsed",
+            "signature": "PriceUsed(address indexed signer, uint256 rate, uint256 signedRate, uint256 timestamp)",
+            "params": {
+              "signer": "0x0B5d2D03449DF2D00eBeFefe0b010C2fF02Fcb0A",
+              "rate": "1000000000000000000000",
+              "signedRate": "1035743508477560616888",
+              "timestamp": "1798215671"
+            }
+          },
+          {
+            "index": 1,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "Nullifier",
+            "signature": "Nullifier(uint256 indexed vaultId, uint256 indexed treeNumber, uint256 indexed nullifier)",
+            "params": {
+              "vaultId": "2",
+              "treeNumber": "0",
+              "nullifier": "2120529749582301675586841809940748845212313610045395640713386395000137811317"
+            }
+          },
+          {
+            "index": 2,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "Commitment",
+            "signature": "Commitment(uint256 indexed vaultId, uint256 indexed commitment)",
+            "params": {
+              "vaultId": "2",
+              "commitment": "16751012836758546426314644838172986967568491045701595600765786671536230139862"
+            }
+          },
+          {
+            "index": 3,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "Commitment",
+            "signature": "Commitment(uint256 indexed vaultId, uint256 indexed commitment)",
+            "params": {
+              "vaultId": "2",
+              "commitment": "5461308497671009259524502861633949136434513696579961948336904829320622436653"
+            }
+          },
+          {
+            "index": 4,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "EncryptedNote",
+            "signature": "EncryptedNote(uint256 indexed vaultId, uint256 indexed commitment, bytes ciphertextI, bytes ciphertextII)",
+            "params": {
+              "vaultId": "2",
+              "commitment": "16751012836758546426314644838172986967568491045701595600765786671536230139862",
+              "ciphertextI": "0x58d51d5566a6bb3ece1aa5824de8af170b3dacd1d8b8cb986cdf3ea1d965794606b4f50f4e6ae4c192d3b23bd9800e99fcebf600410d5a9c872f2e14463607bdcab2f623f4abf07bc7f717bdb2d6dcceb1eabcd165d41c76397e89c94d97147be1cff61619d13f3a99bf519a14f209907eb129503b2e9aef3a4d358ac4f8e9543f4a87a03840cd38704a7de8f6cd4c78945dc9292d37d3308b8d7efb15803abdabcdd89f80e6340660f099dea33f8a7a5da57805fd8a7d90786e999b5a86aa928a03f927532279c980e23900cc6195493dbf1255e4bd90c5d7ab4dd940537c36c192ac0034fe7d61dbf9743bcc74e1e539f50a1fc44cfd1b925973c3f7350506b2c06d5ab2c69ef65c3d9b73216baf7cb34f7d5bb10c247154b06c80f250a51d6f046ca083d2e902cc1ae5f9e29faaeb6b3ec4d73fce2a2b5579e101e755a9a58c25a3d96084ec3ce0db6dee86d9df2689548c2fafe410ae2ab3e3547e03892ab9ee76bef060ee4addf5072a7118bccccc5fa8fe2c215b58c603d86d62cb04d729ec98418b9b571e7bed6bdb11e3940c1f08ff713cfbba2c3aba2c815a7dbdd47729e9e7b3299a4abc2e39e7af18e9a4c5649e0f49a7a84feca9dbcd0c444352293f636a2217b8c73eedc80b884b9a16988bd198b14d2ecfffba310b9c39a05d8b7681d9f0ea3b5419b1c41c8eb16245b2727e102d7ea436a139a99249cda1416a42e360f9179071ecdfa46bbb14ee6dfb215e0b17c05619f7ab81e2218d8aaa43930ae71701f43fbc9de8d8427fcb8b20d64bf3d1b75a51003e9d1a68e61cd0c59bb4fabf1dbd69ecb49c07b41cf61513ce7ea2ae19119205e0080fdb59ba49126413406edb2d142e5ed42c47769d1357d6842d9ca80724f9a4ec2bd2a683e435cc3f23c562a97e12752a0b3ff416a8faf86b38d6314f3a7478f7af125aa56ce28cfe9997410527f47bd0c6941974769607ae9255eded5a1692a8e76b73a678f3e5fedc88d5755c4f25e2f1005e826f3ea2494cbafebd6f648660527039b320e21a9923ce4c80b7b330ee78ae081b31bd636d6676a5eb4ca2b07e9f8deaeab36fe1b72d48297ebdef9affc06f86efe3c896a3a7542bea9f8855d8e0adc44f626f4c6f0e7ff50cc5fb6b445695a6d86bdaa1f7dadba44582cc0c5dca24ab0afc50a71b821e9d6dbc31ae0a15889dd927cc6f07edba6423ad289cb694d754cf1bd2f517228071042c00577693e6220335394e1b367b4b9b31a5c3c41e5718d8ccad2160d007f2fb55def17036113c93d28a5c8f5d979a54f7658cfffbfdb5003c19092ecea02137fc2372580cd0b50b5d56f1d3351556940ab34eb547c096004e8dcba13ee77eed230d3d838b9c8fdb4aaae8ae8727da83b4f35c47b8ea66cac7ac68958ee4ce039dc0afaf48ab19db6a49d039090a667b0a4e838081222561660706e21827e180d9d8b63accf19f40f0ce061603f7e9531203dd9926d45b91f0d93086c35da7116cfbe7288cf4e30a7613f491f302f4c99dcf137201a571ce72",
+              "ciphertextII": "0x78212121af03e0eb80ad3afc4af5ad3b6e95c2f8efac1c1a0d72cf0ed5997e7645b74fab795e0ebc081933007711ee21bfb0b0753064c479d6a3d2f5c1b12a65b3503284be085811a70cd85ba2110257293f146594e47f6f8516c04ea9924dbffb6fb602c13c54a2961925a2"
+            }
+          },
+          {
+            "index": 5,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "EncryptedNote",
+            "signature": "EncryptedNote(uint256 indexed vaultId, uint256 indexed commitment, bytes ciphertextI, bytes ciphertextII)",
+            "params": {
+              "vaultId": "2",
+              "commitment": "5461308497671009259524502861633949136434513696579961948336904829320622436653",
+              "ciphertextI": "0xfbe22d0a19e1fdaa4727f1e7935da2506b220d0d6f57bfc0a6a553cba3b8e61080b9ef82e7525ea465bb512269c4e8225a02f4b7ff66b66a7c5e03283902e94710ec2661b98c3288a2855563b278aecc86aa170c14b6d60a241e5a9426dbf21e909134d4dcc773fe62d73589ffa53ad2639d4220386e1dc83a291ea348e07f5b5767cf1d3c7e14e289b0124df629b1ac3e440b72494b27080b3db18f12f71cf251b6b63b3ff92d4cf7d266acfdd9bcc04991eb630ec7a4891aa93d0f1860a4f4aebd42a9eb1066509ef23c53a5088ecddbe0d051d092e8849b1d15f39d290f6860f68299a685fa35cbd479b2ef7f798d681184bc3732f4cb66e35e37f6374f20bf47a19a19a0e95ea09a43183e54d9251a03e2b3b06b22c958b30548c11faed99f8f05a44074e2745a6020c94804e4bef88096e53d7a3d112ee31589c51027ce5bad9e2d3c7aae71f720bce960fabcffba816517906deaa02c044b014611404e255487818251c8ddda51a77e8c1529b9a075e229a6ce593544eec19fc9bc3970187a86a2d73e9d2115bb242664851b242d5d9a9748121928148c7c5e073eedaa589355314902b39a274c515464a482ec4b03fd02b0ba55779669191095858be74f160bdde948d97ec69d15097ba63f62954c9ec0f1fe987de04cfd765b114dff4339ceded3b7a42e1b12100692e6bf87529cbb823f5eeadf0315c6189a8f66a2b02f8ac54f9007566fbc465e774b9fedc4ebb4dc776943cfa269f3c3161ccbd83b987c1c367abc2289de9e5dd94b8bdf8a16d0a6312fce3c9a7836a45d4c3435e70831029a74a62eb6b30a9c2ab5280900732c9f522327377f49ca17d4ee538726fd25bacf599da0d19c761f49eee7fa8d3d35ce17056ea9f8c0654e966279274347e0df31796e040574f7ca3702a52d42fa7569cc3166ece69a9e178271903c4e7b7aee22fcae189ffcc9cc45f397dd3a53b0df52287ceb3cd0d4d1e1e4b92ec6415142471fcc2d1548e8f66f5a21f081b5e1f6c823ebff62faff8ed2d1c9da1f4e7b0b7250f6126138002043c80777bc22b860705f0993fe7e50f606cf8ca95ffafacf2693f57397e563d38eede8cd7e2e091171a0566a7b304b23c66f2d8667cacf78c917a5a9bc4769bd4487d2330fd937582e408855bafce33c31b1a41b19a31ab7bf2343397bbb4d33b964a59b464f5150514abdde4b88165b3b02d17d315fdb20fd5a836edff7750e52d1edb90c5f09694cf4d90ffe670bca5236070e268250a64ac095287d8097361e6fc968a560b704ee7b28817a45ec47101b4e1d0733051d9b6a72674fdae4fb4d1901d7a1d366634357a2b7094cc7f085cf47596a21ff538610f6f9fb37368bf891f3ec6850c39638cfb7f2cfeee609038722e35975392577b0bcc135ac7380a31a071b754d495a308ec9b6d39b24de9054cedd79718170761c239d281d1c31a5067a2007dd31e430e9e97b3b4bfd627b7484dae15903d8c58f5c266e5420b55652854a739c8cfee73db5219928938f99ccd006",
+              "ciphertextII": "0x35f299b403c25c7d02108265b87577e0324b60e288247d1160358367e3c9789a4c2ccdccdf67c8f5c8853f7bd4702fbdb6ef86fc5eab89b509181833cab4b5a3265d24adb8d10ec2cc238f99403a1b81a6f4f83d712240af85b563cf7bf27d2db0e19f6946a590b0754339de"
+            }
+          },
+          {
+            "index": 6,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "Nullifier",
+            "signature": "Nullifier(uint256 indexed vaultId, uint256 indexed treeNumber, uint256 indexed nullifier)",
+            "params": {
+              "vaultId": "2",
+              "treeNumber": "0",
+              "nullifier": "2041213070018975727188641463480521325566955986212748011560779274196513447213"
+            }
+          },
+          {
+            "index": 7,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "Commitment",
+            "signature": "Commitment(uint256 indexed vaultId, uint256 indexed commitment)",
+            "params": {
+              "vaultId": "2",
+              "commitment": "7262469814420241595673543621090912078622596128821938615774454470060001671140"
+            }
+          },
+          {
+            "index": 8,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "EncryptedNote",
+            "signature": "EncryptedNote(uint256 indexed vaultId, uint256 indexed commitment, bytes ciphertextI, bytes ciphertextII)",
+            "params": {
+              "vaultId": "2",
+              "commitment": "7262469814420241595673543621090912078622596128821938615774454470060001671140",
+              "ciphertextI": "0x86b3158dfdc2af32946b3f59f52ab7fb0e33ade030aa449d0c1b1a70bca0f8dd4b98b3c85bef6adb985b8d66c9ac444bfcfa33d7a64f2cdcb233a97c8810f14a9df3ed6139a58f5d6cc69d29c5f6ebd324e6692672c0a854a9b48ddd45606853246cfbadc784a34d05438e2248c65645bc907fef0d4cd9ac1e02bb5377600cafee4f55b34561c54b49d38cfdcb7183602e4d35667af78eaca93582cd28e07314d24e1bb4b6eff99a955fe951c62d20f84d78d85cbac6bb2fb7cb141e324ef8f1c77d6241d5d5396666b37fb495f1bb49151814bcdc2480dc93b36aea724e8263e8cee05cbf34085f6e7ccfc52d36c780a811450ac8315c5e2cb50eb371459689d9ea8d0ff76651506d560829666ad91651eb41820cbec6815ae34a95210522504da37b8563fbe9350d421dd692eb0357f65766ef3517d22c654dbd2bb5d570b43d9d862f13eeb36f51ac250870705a5a1f105708560a8878a3fc2c99b071d70e6026474add6d3767f0b760c3b5674b5670a001dcf3444bbf2691beb57115ecfea6f7a6e8eeb54101c3da8c6df3277c4fc764f9eca37b7f9b3797190c0a20e11028a24e19a9e39b90fe1d3b75a9f7d84251cac0aac0a613f77067ce345de6cf198d58df16757b4f4ee05d0ed8478351191a12225c137c30faa7a4ad2a1c8b84e2a1915a3788d5ce868191440716ccc74aa34f800d350005a2111975e845bc7596968d9366a261d15ea0d77a90dc19436388756cb2f75db9316dadfd634f8d3dc83f7d6d3d796bb8ef9a5a5929981c864b7ad269e4683368951ed20d3829009301e396d17171e77de32481e9aeac1389c53001bac967d7e08912369e80fc877af090ce5375586013e48fac57e04016c2513cb78b790272fd166a52cdee8dd4a86eff1cdfcb18cfffacf4a212650d95f141752a71ad2346502e92457b660269197523528c5d300f744b3188432a2cfe213daf0e384bae4a6a1161928a5915d03745a89c3870479b3fc10b3bb87d349f8b9c9913ee9715be940daa1913c56b854e6eba4a016fea005af832097688a123be64e66dcd6cb17e93406dadf766ebdf4927a8df324f73346bda120986b7223bc0e1ae83e99023e65a966e1ed316892c91d011f14ee36cbe721b4f2ad7395cc52681176edc21273dc11b578aa36ed9b10280f2f508a62c16eadd8903b84488b63077e89d0457e0323f66b354050b286c6e34513a6386f146c85e6a07ffe00563480a23fd151e94a87728feb32fc9963116b2d9da63ee373c25c74a1dc5b33a55eb8780af8d94ae36a1eed8bb0f6cd55706cb61d6e1a034183c1fa0570eb8487ddb4df5bced9e9ee36240fa35f0cc2127b8572ec372625c2efa9f86296013ab165970d09966577a70391f5ea4637bba8b29f8cf87bd4edd6361eb71b052c5f6e462d60e0a33c6daeb10f0477bdafe39ef34e010a734be1553932f6a46fe61f8f2c62393c484d1df836d122271345bad82b5cc4b0e3229daad7ced03772d0a20c5db548d44bce08c4861de32980abe00466151",
+              "ciphertextII": "0x8181ce8ed22bc4bc7ea9b3a9f612ac79e1d0336cfc070659d9284d6a24bef8c0d7a45251b372032bf40e25d897d205e4eaa703ec4d1aa3869d798e0c9cb2eb2b3e560d8e01c41bf622fd1d68261430204a19e9c7a593ab6ccbd8cb3992a9ae6d85c95686d21fc9abbc0fe47a"
+            }
+          },
+          {
+            "index": 9,
+            "address": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+            "contract": "SharedVaultProxy",
+            "event": "FeePaidOut",
+            "signature": "FeePaidOut(uint256 indexed vaultId, address indexed token, address indexed to, uint256 amount)",
+            "params": {
+              "vaultId": "2",
+              "token": "0x07e17E17e17E17e17e17e17E17E17E17E17e17EA",
+              "to": "0x57029f958917C80Db8cce0ab02d380fE9778B6c3",
+              "amount": "154560000000000000000"
+            }
+          },
+          {
+            "index": 10,
+            "address": "0x07e17E17e17E17e17e17e17E17E17E17E17e17EA",
+            "contract": "ERC1967Proxy",
+            "event": "Transfer",
+            "signature": "Transfer(address indexed from, address indexed to, uint256 value)",
+            "params": {
+              "from": "0x9C5Ad5e5Ea5b5910E7fD1E1CC7b70ce0e4bF06c2",
+              "to": "0x57029f958917C80Db8cce0ab02d380fE9778B6c3",
+              "value": "154560000000000000000"
+            }
+          },
+          {
+            "index": 11,
+            "address": "0x07e17E17e17E17e17e17e17E17E17E17E17e17EA",
+            "contract": "ERC1967Proxy",
+            "event": "Transfer",
+            "signature": "Transfer(address indexed from, address indexed to, uint256 value)",
+            "params": {
+              "from": "0x57029f958917C80Db8cce0ab02d380fE9778B6c3",
+              "to": "0x71AF09966CBED4434ccA97c40Fa38B8083548B95",
+              "value": "20160000000000000000"
+            }
+          },
+          {
+            "index": 12,
+            "address": "0x07e17E17e17E17e17e17e17E17E17E17E17e17EA",
+            "contract": "ERC1967Proxy",
+            "event": "Transfer",
+            "signature": "Transfer(address indexed from, address indexed to, uint256 value)",
+            "params": {
+              "from": "0x57029f958917C80Db8cce0ab02d380fE9778B6c3",
+              "to": "0xa5f0C684EB49866a9f62f901Cd85f98a19DA0Ac8",
+              "value": "134400000000000000000"
+            }
+          },
+          {
+            "index": 13,
+            "address": "0x57029f958917C80Db8cce0ab02d380fE9778B6c3",
+            "contract": "EnygmaRelay",
+            "event": "FeeSettled",
+            "signature": "FeeSettled(bytes32 indexed action, address indexed token, uint256 amount, uint256 relayerPart, uint256 treasuryPart)",
+            "params": {
+              "action": "0x393d9a64e7ec8e6ddde0dd66b4d46a4b6147e70e30505550a2274ada71ba8276",
+              "token": "0x07e17E17e17E17e17e17e17E17E17E17E17e17EA",
+              "amount": "154560000000000000000",
+              "relayerPart": "134400000000000000000",
+              "treasuryPart": "20160000000000000000"
+            }
+          }
+        ],
+        "fee_token": {
+          "address": "0x07e17E17e17E17e17e17e17E17E17E17E17e17EA",
+          "symbol": "RLS",
+          "name": "Rayls",
+          "decimals": 18,
+          "symbol_source": "eth_call symbol() on the testnet token and testnet explorer token record, checked Dec 27, 2026"
+        }
       }
     ]
   },
