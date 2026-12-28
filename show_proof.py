@@ -11,13 +11,34 @@ EV = os.path.join(ROOT, "evidence")
 CYAN = "\033[96m"; YELLOW = "\033[93m"; GREEN = "\033[92m"; RED = "\033[91m"
 PURPLE = "\033[95m"; DIM = "\033[2m"; BOLD = "\033[1m"; RESET = "\033[0m"
 
+def manifest_counts():
+    """Count entries in SHA256SUMS.txt and how many match their saved files."""
+    total = ok = 0
+    with open(os.path.join(ROOT, "SHA256SUMS.txt")) as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line.strip():
+                continue
+            digest, name = line.split(None, 1)
+            name = name.lstrip("*")
+            total += 1
+            try:
+                with open(os.path.join(ROOT, name), "rb") as g:
+                    if hashlib.sha256(g.read()).hexdigest() == digest.lower():
+                        ok += 1
+            except OSError:
+                pass
+    return ok, total
+
+manifest_ok, manifest_total = manifest_counts()
+
 t1 = json.load(open(os.path.join(EV, "test1_besu_plain_qbft.json")))
 t2 = json.load(open(os.path.join(EV, "test2_rayls_live_and_sovereign.json")))
 t3 = json.load(open(os.path.join(EV, "test3_prividium_core_gate.json")))
 t4 = json.load(open(os.path.join(EV, "test4_canton_subtx_privacy.json")))
 
 print(f"{BOLD}What are the alternatives to Hyperledger Besu for banks?{RESET} {DIM}| committed raw outputs, 2026-12-26 UTC{RESET}")
-print(f"{DIM}Source: evidence/*.json + test4_canton.log | SHA-256 manifest: 10/10 files{RESET}\n")
+print(f"{DIM}Source: evidence/*.json + test4_canton.log | SHA-256 manifest: {manifest_ok}/{manifest_total} files{RESET}\n")
 
 print(f"{YELLOW}1. Plain Hyperledger Besu 26.11.3 (local QBFT, chain 13372026){RESET}")
 print(f"   client_version     {CYAN}{t1['client_version']}{RESET}")
